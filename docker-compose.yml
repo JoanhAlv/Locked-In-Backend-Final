@@ -1,0 +1,5 @@
+services:
+  backend:
+    image: dylc319/locked-in-backend:v1.0.0
+    ports:
+      - "8000:8000"
