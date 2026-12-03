@@ -280,8 +280,14 @@ def get_table(user_id):
 
     studying_count = len([s for s in seats if s["status"] == "studying"])
 
+    # Only your own entry gets the session id, so the app can end a session
+    # it lost track of (e.g. after a restart). Other people's ids stay private.
+    me = seat(user)
+    active = user.active_session()
+    me["session_id"] = active.id if active else None
+
     return success_response({
-        "me": seat(user),
+        "me": me,
         "seats": seats[:5],
         "studying_count": studying_count,
         "following_count": len(seats),
