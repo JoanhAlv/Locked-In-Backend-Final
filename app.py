@@ -370,6 +370,38 @@ def get_stats(user_id):
         "recent_sessions": [s.serialize() for s in ended[:3]]
     })
 
+# -- FEED ROUTE ----------------------------------------------------
+
+@app.route("/api/users/<int:user_id>/feed/")
+def get_feed(user_id):
+    """
+    Endpoint for the Home feed: today's sessions from people you follow
+    live sessions first (longest first), then ended ones (most recent first)
+    """
+    user = User.query.filter_by(id=user_id).first()
+    if user is None:
+        return failure_response("User not found")
+
+    today_start = start_of_today()
+    live = []
+    ended = []
+
+    for other in user.following:
+        for s in other.sessions:
+            if s.started_at < today_start:
+                continue  # only today's sessions
+            item = s.serialize()
+            item["username"] = other.username  # so the app can show who it is
+            if s.status == "active":
+                live.append(item)
+            else:
+                ended.append(item)
+
+    live.sort(key=lambda x: x["started_at"])                 # earliest start = studying longest
+    ended.sort(key=lambda x: x["ended_at"], reverse=True)    # most recently finished first
+
+    return success_response({"feed": live + ended[:20]})
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=8000, debug=True)
