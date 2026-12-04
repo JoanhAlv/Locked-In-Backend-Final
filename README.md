@@ -1,12 +1,29 @@
-# Locked In Backend
+# Locked In
 
-Locked In is a study app that times both your study sessions and for seeing what your friends are working on and for how long. This repository contains the API for users, follows, study sessions, the table, feed, leaderboard, and personal stats.
+**Tagline:** See who's studying. Lock in together.
 
-The backend uses Python, Flask, SQLAlchemy, and SQLite. The demo runs in Docker on a Google Cloud VM.
+## Public repositories
+
+- Backend: [Locked In Backend Final](https://github.com/JoanhAlv/Locked-In-Backend-Final)
+- Android app:
+
+## Screenshots
+
+## About the app
+
+Locked In helps you track your study sessions and see what your friends are working on. You can pick a username, follow people, and start a session with a subject and note if you want. The table and feed show what people you follow are doing, and the leaderboard compares study time for today or this week. You can also see your streak, the last seven days, and your recent sessions.
+
+This repository contains the backend, built with Python, Flask, SQLAlchemy, and SQLite. The demo runs in Docker on a Google Cloud VM.
+
+## Requirements
+
+## Additional information for the grader
+
+> The links, screenshots, and description above will be used for the Hack Challenge website to showcase final projects.
 
 ## Run locally
 
-From the project directory:
+From the project folder:
 
 ```bash
 python3 -m venv .venv
@@ -15,20 +32,14 @@ pip install -r requirements.txt
 python app.py
 ```
 
-The server listens at `http://localhost:8000`. The SQLite database is created in `instance/lockedin.db`.
+The server runs at `http://localhost:8000` and creates the SQLite database at `instance/lockedin.db`.
 
 ## Demo data
 
-`seed.py` adds demo users and study sessions to the local database:
-
-```bash
-python seed.py
-```
-
-The script links newly created demo users to the account named `user`, if that account already exists. See `seed.py` for the data and reset behavior. The deployed VM has its own separate database.
+Run `python seed.py` to add demo users and study sessions to the local database. If an account named `user` already exists, the script links the new demo users to it. See `seed.py` for the data and reset behavior. The deployed VM has a separate database.
 
 ## API
 
-The deployed demo is at `http://34.21.16.200`. See [API.md](API.md) for endpoints, request bodies, and response examples.
+The demo is at `http://34.21.16.200`. See [API.md](API.md) for endpoints, request bodies, and response examples.
 
-This is a demo backend. It does not yet provide authentication or HTTPS, and its development server is not intended for production use.
+This is a demo backend. It doesn't have authentication or HTTPS, and the development server isn't intended for production use.
