@@ -1,6 +1,6 @@
 # Locked In
 
-**Study together, even when you're apart.** See who's locked in right now, and race your friends up the leaderboard.
+**Study together, even when you're apart.** See who's locked in right now, and race your friends up the leaderboard!
 
 Demo video: [link](https://www.youtube.com/watch?v=nKXENnIK0MY)
 
