@@ -36,7 +36,7 @@ The server runs at `http://localhost:8000` and creates the SQLite database at `i
 
 ## Demo data
 
-Run `python seed.py` to add demo users and study sessions to the local database. If an account named `user` already exists, the script links the new demo users to it. See `seed.py` for the data and reset behavior. The deployed VM has a separate database.
+Run `python seed.py` to add demo users and study sessions to the local database. If an account named `user` already exists, the script links the new demo users to it. See `seed.py` for the data and reset behavior. The deployed VM has a separate database. (Demo data was created with Claude)
 
 ## API
 
