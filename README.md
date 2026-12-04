@@ -17,6 +17,11 @@ This repository contains the backend, built with Python, Flask, SQLAlchemy, and 
 
 ## Requirements
 
+At least 4 routes: Our backend implements 10 API endpoints, including 5 GET, 4 POST, and 1 DELETE endpoint. These handle user creation, following and unfollowing users, starting and ending study sessions, and retrieving the study table, feed, leaderboard, and personal statistics.
+
+At least 2 database tables with a relationship: Our database contains three tables: users, sessions, and follows. There is a one-to-many relationship between users and study sessions, as well as a many-to-many relationship between users through the follows table.
+
+API specification: All implemented routes are documented in API.md, including HTTP methods, endpoint paths, request bodies, response examples, and error handling.
 ## Additional information for the grader
 
 > The links, screenshots, and description above will be used for the Hack Challenge website to showcase final projects.
