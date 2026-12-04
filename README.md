@@ -1,6 +1,6 @@
 # Locked In Backend
 
-Locked In is a study app for seeing what your friends are working on. This repository contains the API for users, follows, study sessions, the table, feed, leaderboard, and personal stats.
+Locked In is a study app that times both your study sessions and for seeing what your friends are working on and for how long. This repository contains the API for users, follows, study sessions, the table, feed, leaderboard, and personal stats.
 
 The backend uses Python, Flask, SQLAlchemy, and SQLite. The demo runs in Docker on a Google Cloud VM.
 
