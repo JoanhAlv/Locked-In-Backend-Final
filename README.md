@@ -8,8 +8,7 @@
 📱 Android: Timothy So
 🔨 Backend: Joanh Alvarez, Dylan Chen
 
-## [Android Repository](PASTE_ANDROID_REPO_LINK)
-
+## [Android Repository](https://github.com/sotimothy889/touchdown-study)
 ---
 
 ## Table of Contents
