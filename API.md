@@ -1,109 +1,333 @@
-# API Reference
+# Locked In — API Specification
 
-Base URL: `http://34.21.16.200/api`  
-Local URL: `http://localhost:8000/api`
+**Base URL:** `http://YOUR_SERVER_IP:PORT` (local: `http://localhost:8000`)
 
-Send JSON request bodies with `Content-Type: application/json`. IDs are integers, timestamps are Unix seconds, and durations are whole minutes. Daily and weekly calculations use a fixed UTC−5 offset and don't adjust for daylight saving time. Sessions count toward the day or week they started, including their full duration.
+## Conventions
 
-## Users
-
-| Method | Path | Description |
-| --- | --- | --- |
-| POST | `/users/` | Create a user |
-| GET | `/users/{user_id}/` | Get a user and follower counts |
-| POST | `/users/{user_id}/follow/` | Follow a user |
-| DELETE | `/users/{user_id}/follow/` | Unfollow a user |
-
-Create a user with:
-
-```json
-{ "username": "dylan" }
-```
-
-A successful request returns `201` and the new user:
-
-```json
-{ "id": 1, "username": "dylan" }
-```
-
-Follow and unfollow requests use the same body, for example `{ "username": "alex" }`. The `user_id` in the path belongs to the person following or unfollowing. A successful follow returns `201`; unfollow returns `200`.
-
-## Sessions
-
-| Method | Path | Description |
-| --- | --- | --- |
-| POST | `/sessions/` | Start a session |
-| POST | `/sessions/{session_id}/end/` | End a session |
-
-To start a session:
-
-```json
-{ "user_id": 1, "subject": "Biology", "note": "Reviewing for the exam" }
-```
-
-The response is `201`:
-
-```json
-{
-  "id": 42,
-  "user_id": 1,
-  "subject": "Biology",
-  "note": "Reviewing for the exam",
-  "status": "active",
-  "started_at": 1796181000,
-  "ended_at": null,
-  "minutes": 0
-}
-```
-
-`subject` and `note` are optional and truncated to 30 and 60 characters. Starting a new session ends any active session for that user. To end a session, send a POST request to its `/end/` route with no body; the response contains the session with `status: "ended"` and an `ended_at` timestamp.
-
-## Table, feed, and stats
-
-| Method | Path | Description |
-| --- | --- | --- |
-| GET | `/users/{user_id}/table/` | The user and up to five followed users |
-| GET | `/users/{user_id}/feed/` | Today's sessions from followed users |
-| GET | `/users/{user_id}/leaderboard/?period=today` | Today's rankings |
-| GET | `/users/{user_id}/leaderboard/?period=week` | This week's rankings |
-| GET | `/users/{user_id}/stats/` | Study totals, streak, and recent sessions |
-
-Example table response:
-
-```json
-{
-  "me": {
-    "id": 1, "username": "dylan", "status": "idle",
-    "subject": null, "note": null, "started_at": null,
-    "minutes_today": 30, "session_id": null
-  },
-  "seats": [
-    {
-      "id": 2, "username": "alex", "status": "studying",
-      "subject": "Biology", "note": null,
-      "started_at": 1796181000, "minutes_today": 12
-    }
-  ],
-  "studying_count": 1,
-  "following_count": 1,
-  "extra_studying": 0
-}
-```
-
-Seats are ordered by status: `studying`, `idle`, then `not_today`. `me.session_id` is the user's active session ID, or `null`. The counts describe followed users, and `extra_studying` counts those studying beyond the five displayed seats.
-
-The leaderboard returns `{ "period": "today", "rankings": [...] }`; each ranking contains `id`, `username`, `minutes`, and `rank`. `period` defaults to `today` and can also be `week`.
-
-Stats include `today_minutes`, `week_minutes`, `streak_days`, `last_7_days`, and `recent_sessions`. The seven days run from oldest to newest, and recent sessions include up to three ended sessions. The streak counts days with a session, starting from today or yesterday if today's total is zero.
-
-The feed returns `{ "feed": [...] }`. Each item has the session fields above plus `username`. Active sessions appear first, followed by up to 20 ended sessions.
-
-## Errors
-
-Errors generally return `400` for an invalid request or `404` for a missing user or session:
+- All request and response bodies are JSON.
+- **Times** are Unix timestamps in seconds (e.g. `1796250000`). The server sets every time itself; the app never sends one.
+- **Durations** (`minutes`, `minutes_today`, etc.) are whole minutes, calculated on each request.
+- **"Today"** starts at midnight Eastern time. **"This week"** starts Monday at midnight Eastern.
+- **Usernames** are trimmed and lowercased, so `"Dylan "` and `"dylan"` are the same user.
+- **Errors** always look like this:
 
 ```json
 { "error": "User not found" }
 ```
 
-This is a demo API and doesn't have authentication or authorization. It trusts the IDs in requests.
+## Routes at a glance
+
+| # | Method | Route | Purpose |
+|---|---|---|---|
+| 1 | POST | `/api/users/` | Create a user |
+| 2 | GET | `/api/users/<user_id>/` | Get a user |
+| 3 | POST | `/api/users/<user_id>/follow/` | Follow someone |
+| 4 | DELETE | `/api/users/<user_id>/follow/` | Unfollow someone |
+| 5 | POST | `/api/sessions/` | Start a session (lock in) |
+| 6 | POST | `/api/sessions/<session_id>/end/` | End a session |
+| 7 | GET | `/api/users/<user_id>/feed/` | Today's feed from people you follow |
+| 8 | GET | `/api/users/<user_id>/leaderboard/?period=today\|week` | Leaderboard |
+| 9 | GET | `/api/users/<user_id>/stats/` | Your stats |
+| 10 | GET | `/api/users/<user_id>/table/` | Live status of people you follow |
+
+---
+
+## 1. Create a user
+
+`POST /api/users/`
+
+**Request**
+```json
+{ "username": "dylan" }
+```
+
+**Response `201`**
+```json
+{ "id": 1, "username": "dylan" }
+```
+
+| Code | Error |
+|---|---|
+| 400 | `Missing username` |
+| 400 | `Username is already taken` |
+
+---
+
+## 2. Get a user
+
+`GET /api/users/<user_id>/`
+
+**Response `200`**
+```json
+{
+  "id": 1,
+  "username": "dylan",
+  "following_count": 4,
+  "followers_count": 3
+}
+```
+
+| Code | Error |
+|---|---|
+| 404 | `User not found` |
+
+---
+
+## 3. Follow someone
+
+`POST /api/users/<user_id>/follow/`
+
+`user_id` is the person doing the following. The body names who they want to follow.
+
+**Request**
+```json
+{ "username": "alex" }
+```
+
+**Response `201`**
+```json
+{ "follower_id": 1, "followed_id": 2, "username": "alex" }
+```
+
+| Code | Error |
+|---|---|
+| 404 | `User not found` |
+| 400 | `Missing username` |
+| 404 | `No user with that username` |
+| 400 | `You can't follow yourself` |
+| 400 | `You already follow this user` |
+
+---
+
+## 4. Unfollow someone
+
+`DELETE /api/users/<user_id>/follow/`
+
+**Request**
+```json
+{ "username": "alex" }
+```
+
+**Response `200`**
+```json
+{ "follower_id": 1, "followed_id": 2, "username": "alex" }
+```
+
+| Code | Error |
+|---|---|
+| 404 | `User not found` |
+| 400 | `Missing username` |
+| 404 | `No user with that username` |
+| 404 | `You don't follow this user` |
+
+---
+
+## 5. Start a session (lock in)
+
+`POST /api/sessions/`
+
+**Request**
+```json
+{ "user_id": 1, "subject": "CS 2110", "note": "A3 debugging" }
+```
+
+- `subject` and `note` are optional. Empty strings become `null`, and long values are cut to 30 and 60 characters.
+- If the user already has an active session, the server ends it first, then starts the new one.
+
+**Response `201`**
+```json
+{
+  "id": 12,
+  "user_id": 1,
+  "subject": "CS 2110",
+  "note": "A3 debugging",
+  "status": "active",
+  "started_at": 1796250000,
+  "ended_at": null,
+  "minutes": 0
+}
+```
+
+| Field | Notes |
+|---|---|
+| `status` | `"active"` while studying, `"ended"` after route 6 |
+| `started_at` | Unix timestamp, set by the server |
+| `ended_at` | `null` until the session ends |
+| `minutes` | Length so far if active, total length if ended |
+
+| Code | Error |
+|---|---|
+| 400 | `Missing user_id` |
+| 404 | `User not found` |
+
+---
+
+## 6. End a session
+
+`POST /api/sessions/<session_id>/end/`
+
+No request body.
+
+**Response `200`**
+```json
+{
+  "id": 12,
+  "user_id": 1,
+  "subject": "CS 2110",
+  "note": "A3 debugging",
+  "status": "ended",
+  "started_at": 1796250000,
+  "ended_at": 1796255400,
+  "minutes": 90
+}
+```
+
+| Code | Error |
+|---|---|
+| 404 | `Session not found` |
+| 400 | `Session already ended` |
+
+---
+
+## 7. Feed
+
+`GET /api/users/<user_id>/feed/`
+
+Today's sessions from people you follow. Live sessions come first (longest-running first), followed by up to 20 ended sessions (most recently finished first). Each item has the same fields as a session from route 5, plus `username`.
+
+**Response `200`**
+```json
+{
+  "feed": [
+    {
+      "id": 51, "user_id": 3, "username": "cat",
+      "subject": "ECON 2801", "note": "pset 6",
+      "status": "active", "started_at": 1796250000, "ended_at": null, "minutes": 40
+    },
+    {
+      "id": 48, "user_id": 2, "username": "alex",
+      "subject": "CS 2110", "note": "A3 debugging",
+      "status": "ended", "started_at": 1796240000, "ended_at": 1796246120, "minutes": 102
+    }
+  ]
+}
+```
+
+Returns `{"feed": []}` if you follow nobody or nobody has studied today.
+
+| Code | Error |
+|---|---|
+| 404 | `User not found` |
+
+---
+
+## 8. Leaderboard
+
+`GET /api/users/<user_id>/leaderboard/?period=today`
+
+You plus everyone you follow, ranked by minutes studied. `period` is `today` (default) or `week`.
+
+**Response `200`**
+```json
+{
+  "period": "today",
+  "rankings": [
+    { "rank": 1, "id": 2, "username": "alex", "minutes": 160 },
+    { "rank": 2, "id": 1, "username": "dylan", "minutes": 138 },
+    { "rank": 3, "id": 3, "username": "cat", "minutes": 40 }
+  ]
+}
+```
+
+| Code | Error |
+|---|---|
+| 404 | `User not found` |
+| 400 | `period must be today or week` |
+
+---
+
+## 9. Stats
+
+`GET /api/users/<user_id>/stats/`
+
+**Response `200`**
+```json
+{
+  "today_minutes": 138,
+  "week_minutes": 612,
+  "streak_days": 4,
+  "last_7_days": [
+    { "day": "Sat", "minutes": 0 },
+    { "day": "Sun", "minutes": 45 },
+    { "day": "Mon", "minutes": 210 },
+    { "day": "Tue", "minutes": 95 },
+    { "day": "Wed", "minutes": 64 },
+    { "day": "Thu", "minutes": 60 },
+    { "day": "Fri", "minutes": 138 }
+  ],
+  "recent_sessions": [
+    {
+      "id": 12, "user_id": 1, "subject": "CS 2110", "note": "A3 debugging",
+      "status": "ended", "started_at": 1796250000, "ended_at": 1796255400, "minutes": 90
+    }
+  ]
+}
+```
+
+| Field | Notes |
+|---|---|
+| `streak_days` | Days in a row with any study time, counting back from today. If you haven't studied yet today, yesterday's streak still counts. |
+| `last_7_days` | Oldest to today, labeled by weekday |
+| `recent_sessions` | Up to 3 ended sessions, newest first |
+
+| Code | Error |
+|---|---|
+| 404 | `User not found` |
+
+---
+
+## 10. Table (live status)
+
+`GET /api/users/<user_id>/table/`
+
+Up to 5 people you follow, sorted: studying (longest session first) → idle (most recently finished first) → not today.
+
+**Response `200`**
+```json
+{
+  "me": {
+    "id": 1, "username": "dylan", "status": "idle",
+    "subject": null, "note": null, "started_at": null,
+    "minutes_today": 138, "session_id": null
+  },
+  "seats": [
+    {
+      "id": 2, "username": "alex", "status": "studying",
+      "subject": "CS 2110", "note": "A3 debugging",
+      "started_at": 1796250000, "minutes_today": 160
+    },
+    {
+      "id": 4, "username": "ben", "status": "idle",
+      "subject": null, "note": null, "started_at": null, "minutes_today": 45
+    }
+  ],
+  "studying_count": 1,
+  "following_count": 2,
+  "extra_studying": 0
+}
+```
+
+| Field | Notes |
+|---|---|
+| `status` | `"studying"` (active session), `"idle"` (studied today, not now) or `"not_today"` |
+| `subject`, `note`, `started_at` | Only filled in when `status` is `"studying"`, otherwise `null` |
+| `minutes_today` | Total minutes since midnight, including a live session |
+| `me` | Your own entry, plus `session_id` (your active session's id, or `null`) so the app can end a session it lost track of |
+| `seats` | Up to 5 people you follow |
+| `studying_count` | How many people you follow are studying now |
+| `following_count` | How many people you follow |
+| `extra_studying` | Studying people who didn't fit in the 5 seats |
+
+| Code | Error |
+|---|---|
+| 404 | `User not found` |
