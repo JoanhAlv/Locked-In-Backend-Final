@@ -22,9 +22,7 @@ At least 4 routes: Our backend implements 10 API endpoints, including 5 GET, 4 P
 At least 2 database tables with a relationship: Our database contains three tables: users, sessions, and follows. There is a one-to-many relationship between users and study sessions, as well as a many-to-many relationship between users through the follows table.
 
 API specification: All implemented routes are documented in API.md, including HTTP methods, endpoint paths, request bodies, response examples, and error handling.
-## Additional information for the grader
 
-> The links, screenshots, and description above will be used for the Hack Challenge website to showcase final projects.
 
 ## Run locally
 
