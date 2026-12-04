@@ -3,7 +3,7 @@
 Base URL: `http://34.21.16.200/api`  
 Local URL: `http://localhost:8000/api`
 
-Send JSON request bodies with `Content-Type: application/json`. IDs are integers, timestamps are Unix seconds, and durations are whole minutes. Daily and weekly calculations currently use a fixed UTC−5 offset.
+Send JSON request bodies with `Content-Type: application/json`. IDs are integers, timestamps are Unix seconds, and durations are whole minutes. Daily and weekly calculations use a fixed UTC−5 offset and don't adjust for daylight saving time. Sessions count toward the day or week they started, including their full duration.
 
 ## Users
 
@@ -94,7 +94,7 @@ Seats are ordered by status: `studying`, `idle`, then `not_today`. `me.session_i
 
 The leaderboard returns `{ "period": "today", "rankings": [...] }`; each ranking contains `id`, `username`, `minutes`, and `rank`. `period` defaults to `today` and can also be `week`.
 
-Stats contain `today_minutes`, `week_minutes`, `streak_days`, `last_7_days`, and `recent_sessions`. The seven days run oldest to newest; recent sessions contains up to three ended sessions.
+Stats include `today_minutes`, `week_minutes`, `streak_days`, `last_7_days`, and `recent_sessions`. The seven days run from oldest to newest, and recent sessions include up to three ended sessions. The streak counts days with a session, starting from today or yesterday if today's total is zero.
 
 The feed returns `{ "feed": [...] }`. Each item has the session fields above plus `username`. Active sessions appear first, followed by up to 20 ended sessions.
 
@@ -105,3 +105,5 @@ Errors generally return `400` for an invalid request or `404` for a missing user
 ```json
 { "error": "User not found" }
 ```
+
+This is a demo API and doesn't have authentication or authorization. It trusts the IDs in requests.
