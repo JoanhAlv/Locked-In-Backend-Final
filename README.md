@@ -2,11 +2,11 @@
 
 **Study together, even when you're apart.** See who's locked in right now, and race your friends up the leaderboard.
 
-🎥 Demo video: [link](PASTE_DEMO_VIDEO_LINK)
+Demo video: [link](https://www.youtube.com/watch?v=nKXENnIK0MY)
 
-🎨 Design: Anna Loof
-📱 Android: Timothy So
-🔨 Backend: Joanh Alvarez, Dylan Chen
+Design: Anna Loof
+Android: Timothy So
+Backend: Joanh Alvarez, Dylan Chen
 
 ## [Android Repository](https://github.com/sotimothy889/touchdown-study)
 ---
