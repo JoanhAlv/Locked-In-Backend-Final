@@ -5,7 +5,7 @@
 ## Public repositories
 
 - Backend: [Locked In Backend Final](https://github.com/JoanhAlv/Locked-In-Backend-Final)
-- Android Frontend:[Locked In Backend](https://github.com/sotimothy889/touchdown-study)
+- Android Frontend:[Locked In Frontend](https://github.com/sotimothy889/touchdown-study)
 
 ## Screenshots
 
