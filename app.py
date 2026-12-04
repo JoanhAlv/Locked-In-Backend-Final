@@ -3,7 +3,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 from db import db, User, StudySession
-from flask import Flask, request
+from flask import Flask, request, jsonify
 
 app = Flask(__name__)
 db_filename = "lockedin.db"
@@ -19,11 +19,11 @@ with app.app_context():
 
 # generalized response formats
 def success_response(data, code=200):
-    return json.dumps(data), code
+    return jsonify(data), code
 
 
 def failure_response(message, code=404):
-    return json.dumps({"error": message}), code
+    return jsonify(error=message), code
 
 
 # -- TIME HELPERS --------------------------------------------------
@@ -216,14 +216,17 @@ def start_session():
     if user is None:
         return failure_response("User not found")
 
-    if user.active_session() is not None:
-        return failure_response("User already has an active session", 400)
-
     # subject and note are optional: empty strings become None, long ones get cut
     subject = (body.get("subject") or "").strip()[:30] or None
     note = (body.get("note") or "").strip()[:60] or None
 
+    now = int(time.time())
+    for active in StudySession.query.filter_by(user_id=user.id, status="active").all():
+        active.status = "ended"
+        active.ended_at = now
+
     new_session = StudySession(user_id=user.id, subject=subject, note=note)
+    new_session.started_at = now
     db.session.add(new_session)
     db.session.commit()
 
@@ -410,4 +413,4 @@ def get_feed(user_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8000, debug=True)
+    app.run(host="0.0.0.0", port=8000, debug=False)

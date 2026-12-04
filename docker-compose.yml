@@ -1,5 +1,7 @@
 services:
   backend:
-    image: dylc319/locked-in-backend:v1.0.0
+    image: joanhalv/lockedin-6:demo-seeded-20261203
     ports:
-      - "8000:8000"
+      - "80:8000"
+    volumes:
+      - /var/lib/locked-in-demo-20261203:/app/instance

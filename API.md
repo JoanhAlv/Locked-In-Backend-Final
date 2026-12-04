@@ -81,7 +81,7 @@ Response `201`
   "minutes": 0
 }
 ```
-Errors: `404` user not found · `400` user already has an active session.
+Errors: `404` user not found. Starting a new session automatically ends any existing active session for that user.
 **Save the session `id`** – you need it to end the session.
 
 ---
