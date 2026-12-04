@@ -1,6 +1,6 @@
 # Locked In — API Specification
 
-**Base URL:** `http://YOUR_SERVER_IP:PORT` (local: `http://localhost:8000`)
+**Base URL:** `http://34.21.16.200` (local: `http://localhost:8000`)
 
 ## Conventions
 
