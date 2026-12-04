@@ -5,7 +5,7 @@
 ## Public repositories
 
 - Backend: [Locked In Backend Final](https://github.com/JoanhAlv/Locked-In-Backend-Final)
-- Android app:
+- Android Frontend:
 
 ## Screenshots
 
